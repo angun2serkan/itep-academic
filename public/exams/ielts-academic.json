@@ -1,0 +1,81 @@
+{
+  "id": "ielts-academic",
+  "name": "IELTS Academic",
+  "shortName": "IELTS",
+  "description": "Three-part interview simulation. A virtual examiner reads the questions aloud; you respond into the microphone as if in a live test.",
+  "scoreScale": { "min": 0, "max": 9, "step": 0.5 },
+  "footerHint": "Part 1: 4 short personal questions · Part 2: 60s prep + 2 min cue-card monologue · Part 3: 4 abstract discussion questions",
+  "questionPools": {
+    "part-1": [
+      "What do you usually do on a typical weekend to unwind?",
+      "Which hobbies and interests do you personally enjoy?",
+      "What kind of food do you typically enjoy eating?",
+      "Do you generally prefer to eat at home or at a restaurant?",
+      "Why did you choose your current job or field of study?",
+      "Is there a lot of responsibility involved in your daily work or studies?",
+      "How do you feel when other people are late to meet you?",
+      "Describe your hometown. What is it known for?",
+      "What kind of weather do you enjoy most, and why?",
+      "How often do you travel, and what do you like about travelling?"
+    ],
+    "part-2": [
+      {
+        "topic": "Describe a memorable and embarrassing experience you had with food.",
+        "bullets": [
+          "When and where it happened",
+          "What you were doing at the time",
+          "How you felt during the experience",
+          "What you learned from it"
+        ]
+      },
+      {
+        "topic": "Describe a book, film, or TV show that had a strong impact on you.",
+        "bullets": [
+          "What it was about",
+          "When you experienced it",
+          "Why it affected you personally",
+          "Whether you would recommend it to others"
+        ]
+      },
+      {
+        "topic": "Describe a place you have visited that you would love to return to.",
+        "bullets": [
+          "Where the place is",
+          "When you visited it",
+          "What you did there",
+          "Why you would like to go back"
+        ]
+      },
+      {
+        "topic": "Describe a skill you have learned that was difficult at first.",
+        "bullets": [
+          "What the skill was",
+          "Why you wanted to learn it",
+          "How you practiced it",
+          "How it changed your life"
+        ]
+      }
+    ],
+    "part-3": [
+      "Do you think photographs are the absolute best way to record and remember special events in our lives?",
+      "Is it still common for people in your country to live in the exact same neighbourhood their entire lives?",
+      "How do you think the concept of community has changed in modern cities compared with fifty years ago?",
+      "Is online communication replacing face-to-face interaction in meaningful ways?",
+      "Do you think globalization is eroding local traditions, or is it spreading cultures in positive ways?",
+      "Should governments prioritize economic growth over environmental protection when the two conflict?",
+      "Do you believe social media has a net positive or negative effect on younger generations?",
+      "Are public libraries still relevant in the age of streaming and instant digital information?"
+    ]
+  },
+  "tasks": [
+    { "id": "p1-1", "title": "Part 1 · Q1", "type": "scripted-interview", "partLabel": "Part 1", "depth": "personal", "poolRef": "part-1", "speakSeconds": 30 },
+    { "id": "p1-2", "title": "Part 1 · Q2", "type": "scripted-interview", "partLabel": "Part 1", "depth": "personal", "poolRef": "part-1", "speakSeconds": 30 },
+    { "id": "p1-3", "title": "Part 1 · Q3", "type": "scripted-interview", "partLabel": "Part 1", "depth": "personal", "poolRef": "part-1", "speakSeconds": 30 },
+    { "id": "p1-4", "title": "Part 1 · Q4", "type": "scripted-interview", "partLabel": "Part 1", "depth": "personal", "poolRef": "part-1", "speakSeconds": 30 },
+    { "id": "p2-1", "title": "Part 2 · Cue Card", "type": "cue-card", "partLabel": "Part 2", "poolRef": "part-2", "prepSeconds": 60, "speakSeconds": 120 },
+    { "id": "p3-1", "title": "Part 3 · Q1", "type": "scripted-interview", "partLabel": "Part 3", "depth": "abstract", "poolRef": "part-3", "speakSeconds": 45 },
+    { "id": "p3-2", "title": "Part 3 · Q2", "type": "scripted-interview", "partLabel": "Part 3", "depth": "abstract", "poolRef": "part-3", "speakSeconds": 45 },
+    { "id": "p3-3", "title": "Part 3 · Q3", "type": "scripted-interview", "partLabel": "Part 3", "depth": "abstract", "poolRef": "part-3", "speakSeconds": 45 },
+    { "id": "p3-4", "title": "Part 3 · Q4", "type": "scripted-interview", "partLabel": "Part 3", "depth": "abstract", "poolRef": "part-3", "speakSeconds": 45 }
+  ]
+}

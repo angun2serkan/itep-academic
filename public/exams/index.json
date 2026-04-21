@@ -1,0 +1,40 @@
+{
+  "exams": [
+    {
+      "id": "itep-academic",
+      "name": "iTEP Academic",
+      "shortName": "iTEP",
+      "tagline": "5-minute focused speaking test",
+      "summary": "Two structured speaking tasks: one personal (45s), one academic argument delivered as audio (60s). Used by universities and corporate programs for quick English placement.",
+      "durationLabel": "~2 min speaking",
+      "rubricLabel": "0.0–6.0 CEFR-aligned (7-dimension rubric)",
+      "status": "available",
+      "stats": { "tasks": 2, "questions": 50, "rubricDims": 7 },
+      "taskTypes": ["Prep + Speak", "Listen + Prep + Speak"]
+    },
+    {
+      "id": "toefl-ibt",
+      "name": "TOEFL iBT (2026)",
+      "shortName": "TOEFL",
+      "tagline": "~8 min, 11 dynamic tasks",
+      "summary": "Seven listen-and-repeat sentences plus four no-prep interview questions. Fast, adaptive, measures real-time speaking reflexes and phonological working memory.",
+      "durationLabel": "~8 min speaking",
+      "rubricLabel": "0–5 per task (accuracy / delivery / language / topic)",
+      "status": "coming-soon",
+      "stats": { "tasks": 11, "questions": 18, "rubricDims": 3 },
+      "taskTypes": ["Listen & Repeat", "No-prep Interview"]
+    },
+    {
+      "id": "ielts-academic",
+      "name": "IELTS Academic",
+      "shortName": "IELTS",
+      "tagline": "11–14 min interview format",
+      "summary": "Three parts: short personal Q&A, a 2-minute monologue on a cue card, then abstract discussion. Simulated here with a virtual examiner reading each question aloud.",
+      "durationLabel": "~10 min total",
+      "rubricLabel": "Band 0.0–9.0 (fluency, lexical, grammar, pronunciation)",
+      "status": "coming-soon",
+      "stats": { "tasks": 9, "questions": 22, "rubricDims": 4 },
+      "taskTypes": ["Scripted Interview", "Cue Card"]
+    }
+  ]
+}

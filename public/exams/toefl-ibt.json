@@ -1,0 +1,45 @@
+{
+  "id": "toefl-ibt",
+  "name": "TOEFL iBT (2026)",
+  "shortName": "TOEFL",
+  "description": "TOEFL iBT 2026 Speaking: 7 Listen-and-Repeat sentences followed by 4 no-prep interview questions.",
+  "scoreScale": { "min": 0, "max": 5, "step": 1 },
+  "footerHint": "7 Listen & Repeat · 4 Interview questions (45s each, no prep, audio-only)",
+  "questionPools": {
+    "listen-repeat": [
+      "The rare book collection is strictly located on the third floor, just past the main reference section.",
+      "All students must wear approved protective goggles before physically entering the advanced chemistry laboratory.",
+      "Please ensure that all heavy free weights are securely returned to their designated racks immediately after your workout.",
+      "The library extends its operating hours during the final examinations period every single semester.",
+      "Guest lecturers are scheduled to visit the engineering department throughout the upcoming winter term.",
+      "Financial aid applications must be submitted before the first day of the upcoming academic year.",
+      "All international students are required to attend the mandatory orientation session on Monday morning.",
+      "Laptops and other electronic devices should be switched to silent mode inside public lecture halls.",
+      "Students who plan to graduate in spring must register for the thesis defense by the end of February.",
+      "The newly renovated student union now includes a cafe, a study lounge, and a quiet reading area."
+    ],
+    "interview": [
+      "Think back to the last time you worked or studied from a location other than your regular workplace or campus. Explain why you chose that location and describe what you enjoyed about the experience.",
+      "Remote work affects people differently; some find it highly productive and liberating, while others feel distracted or isolated. Describe your own reaction to remote work and explain the reasons behind it.",
+      "Do you agree with the opinion that online shopping is generally a superior option compared to buying in physical stores because of easier price comparisons and vast convenience?",
+      "Some argue that being bilingual or multilingual is the most important skill for the present and the future job markets. Do you agree that language learning pays off in these ways? Explain why.",
+      "When it comes to household chores, do you prefer performing a few small tasks every single day, or do you prefer saving all your chores for one large clean-up session on the weekend?",
+      "Many schools are cutting physical education programs to focus strictly on academic subjects like math and science. Do you predict this trend will continue, or will schools eventually prioritize physical education again?",
+      "Should modern schools teach media literacy—the ability to distinguish between trustworthy and misleading news stories—or should teachers stick strictly to traditional subjects?",
+      "Some universities now require all incoming students to complete a course on personal finance. Do you think this is a worthwhile requirement, or would the time be better spent on other academic topics?"
+    ]
+  },
+  "tasks": [
+    { "id": "lr-1", "title": "L&R 1", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 10, "preRecordDelayMs": 400 },
+    { "id": "lr-2", "title": "L&R 2", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 10, "preRecordDelayMs": 400 },
+    { "id": "lr-3", "title": "L&R 3", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 10, "preRecordDelayMs": 400 },
+    { "id": "lr-4", "title": "L&R 4", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 12, "preRecordDelayMs": 400 },
+    { "id": "lr-5", "title": "L&R 5", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 12, "preRecordDelayMs": 400 },
+    { "id": "lr-6", "title": "L&R 6", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 14, "preRecordDelayMs": 400 },
+    { "id": "lr-7", "title": "L&R 7", "type": "listen-and-repeat", "poolRef": "listen-repeat", "speakSeconds": 14, "preRecordDelayMs": 400 },
+    { "id": "int-1", "title": "Interview 1", "type": "no-prep-interview", "poolRef": "interview", "speakSeconds": 45 },
+    { "id": "int-2", "title": "Interview 2", "type": "no-prep-interview", "poolRef": "interview", "speakSeconds": 45 },
+    { "id": "int-3", "title": "Interview 3", "type": "no-prep-interview", "poolRef": "interview", "speakSeconds": 45 },
+    { "id": "int-4", "title": "Interview 4", "type": "no-prep-interview", "poolRef": "interview", "speakSeconds": 45 }
+  ]
+}
