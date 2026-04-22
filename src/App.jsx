@@ -120,6 +120,9 @@ export default function App() {
         </div>
       )}
 
+      <CreditExpiryBanner onGoToPricing={() => handleNavigate('pricing')} />
+
+
       {loading ? (
         <div className="app-loading"><span className="spinner" /> Loading…</div>
       ) : view === 'pricing' ? (
@@ -142,6 +145,31 @@ export default function App() {
         initialMode={authModal?.mode || 'login'}
         onClose={() => setAuthModal(null)}
       />
+    </div>
+  );
+}
+
+const PERMANENT_THRESHOLD = 32503680000000 - 1;
+const WARN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+function CreditExpiryBanner({ onGoToPricing }) {
+  const { user } = useAuth();
+  const [dismissed, setDismissed] = useState(false);
+  if (!user || dismissed) return null;
+  if (user.role === 'admin') return null;
+  if (!user.credits || user.credits <= 0) return null;
+  const expireAt = user.creditsExpireAt;
+  if (!expireAt || expireAt >= PERMANENT_THRESHOLD) return null;
+  const diff = expireAt - Date.now();
+  if (diff > WARN_WINDOW_MS || diff <= 0) return null;
+  const days = Math.max(1, Math.ceil(diff / (24 * 60 * 60 * 1000)));
+  return (
+    <div className="global-banner banner-warn">
+      <span>
+        Your {user.credits} credits expire in {days} day{days === 1 ? '' : 's'}. Buy a new package to extend.
+      </span>
+      <button className="btn primary small banner-cta" onClick={onGoToPricing}>Buy credits</button>
+      <button className="banner-close" onClick={() => setDismissed(true)} aria-label="Dismiss">×</button>
     </div>
   );
 }

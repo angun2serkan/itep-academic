@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user',
   credits INTEGER NOT NULL DEFAULT 0,
+  credits_expire_at INTEGER,
   email_verified INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
@@ -76,6 +77,11 @@ CREATE INDEX IF NOT EXISTS idx_ledger_user ON credit_ledger(user_id, created_at 
 `;
 
 db.exec(SCHEMA);
+
+const userColumns = new Set(db.prepare(`PRAGMA table_info(users)`).all().map((c) => c.name));
+if (!userColumns.has('credits_expire_at')) {
+  db.exec(`ALTER TABLE users ADD COLUMN credits_expire_at INTEGER`);
+}
 
 export function now() {
   return Date.now();

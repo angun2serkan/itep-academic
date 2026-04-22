@@ -2,6 +2,25 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { auth as authApi } from '../lib/api.js';
 
+const PERMANENT_THRESHOLD = 32503680000000 - 1;
+const SOON_MS = 7 * 24 * 60 * 60 * 1000;
+
+function creditsExpiringSoon(user) {
+  if (!user?.credits || !user.creditsExpireAt) return false;
+  if (user.creditsExpireAt >= PERMANENT_THRESHOLD) return false;
+  const diff = user.creditsExpireAt - Date.now();
+  return diff > 0 && diff <= SOON_MS;
+}
+
+function creditsExpiryTitle(user) {
+  if (!user?.credits) return 'Your credits. Click to buy more.';
+  if (!user.creditsExpireAt || user.creditsExpireAt >= PERMANENT_THRESHOLD) {
+    return 'Your credits. Click to buy more.';
+  }
+  const days = Math.max(0, Math.ceil((user.creditsExpireAt - Date.now()) / (24 * 60 * 60 * 1000)));
+  return `${user.credits} credits, ${days} day${days === 1 ? '' : 's'} left. Click to buy more.`;
+}
+
 export default function AppHeader({ onNavigate, onOpenAuth, current }) {
   const { user, anonUsage, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,14 +65,21 @@ export default function AppHeader({ onNavigate, onOpenAuth, current }) {
       <div className="top-nav-right">
         {user ? (
           <>
-            <button
-              className="credits-badge"
-              onClick={() => onNavigate('pricing')}
-              title="Your credits. Click to buy more."
-            >
-              <span className="credits-value">{user.credits}</span>
-              <span className="credits-label">credits</span>
-            </button>
+            {user.role === 'admin' ? (
+              <span className="credits-badge credits-badge-admin" title="Admin — unlimited sessions">
+                <span className="credits-value">∞</span>
+                <span className="credits-label">admin</span>
+              </span>
+            ) : (
+              <button
+                className={`credits-badge ${creditsExpiringSoon(user) ? 'credits-badge-warn' : ''}`}
+                onClick={() => onNavigate('pricing')}
+                title={creditsExpiryTitle(user)}
+              >
+                <span className="credits-value">{user.credits}</span>
+                <span className="credits-label">credits</span>
+              </button>
+            )}
 
             {!user.email_verified && !user.emailVerified && (
               <button className="verify-pill" onClick={handleResend} disabled={resending}>

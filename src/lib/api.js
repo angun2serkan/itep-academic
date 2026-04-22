@@ -128,7 +128,7 @@ export const checkout = {
 export const admin = {
   users: (q) => jsonRequest(`/api/admin/users${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   user: (id) => jsonRequest(`/api/admin/users/${id}`),
-  grantCredits: (id, delta, note) => jsonRequest(`/api/admin/users/${id}/credits`, { method: 'POST', body: { delta, note } }),
+  grantCredits: (id, delta, note, validDays) => jsonRequest(`/api/admin/users/${id}/credits`, { method: 'POST', body: { delta, note, validDays } }),
   resendVerify: (id) => jsonRequest(`/api/admin/users/${id}/resend-verification`, { method: 'POST' }),
   stats: () => jsonRequest('/api/admin/stats'),
 };

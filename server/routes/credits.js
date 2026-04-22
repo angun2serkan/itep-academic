@@ -5,6 +5,7 @@ import {
   consumeAnonUse,
   applyCreditChange,
   getUserCredits,
+  getUserCreditInfo,
   FREE_ANON_USES,
   FREE_SIGNUP_GRANT,
 } from '../lib/credits.js';
@@ -17,11 +18,23 @@ function clientIp(req) {
   return req.ip || req.socket?.remoteAddress || '';
 }
 
+function devUnlimited() {
+  return process.env.DEV_UNLIMITED === '1';
+}
+
 router.get('/usage/status', (req, res) => {
+  if (devUnlimited()) {
+    return res.json({ mode: 'dev_unlimited', credits: 9999 });
+  }
   if (req.user) {
+    if (req.user.role === 'admin') {
+      return res.json({ mode: 'admin', emailVerified: true });
+    }
+    const info = getUserCreditInfo(req.user.id);
     return res.json({
       mode: 'user',
-      credits: req.user.credits,
+      credits: info.credits,
+      creditsExpireAt: info.expiresAt,
       emailVerified: Boolean(req.user.email_verified),
     });
   }
@@ -32,7 +45,13 @@ router.get('/usage/status', (req, res) => {
 
 router.post('/exam/start', (req, res, next) => {
   try {
+    if (devUnlimited()) {
+      return res.json({ ok: true, mode: 'dev_unlimited', credits: 9999 });
+    }
     if (req.user) {
+      if (req.user.role === 'admin') {
+        return res.json({ ok: true, mode: 'admin' });
+      }
       if (!req.user.email_verified) {
         return res.status(402).json({
           error: 'email_not_verified',
@@ -71,11 +90,13 @@ router.post('/exam/start', (req, res, next) => {
 router.post('/exam/refund', (req, res, next) => {
   try {
     if (!req.user) return res.status(204).end();
+    if (req.user.role === 'admin') return res.json({ ok: true, mode: 'admin' });
     applyCreditChange({
       userId: req.user.id,
       delta: 1,
       reason: 'exam_refund',
       meta: { examId: req.body?.examId || null, reason: req.body?.reason || null },
+      extendExpiry: false,
     });
     res.json({ ok: true, credits: getUserCredits(req.user.id) });
   } catch (err) {

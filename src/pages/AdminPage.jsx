@@ -12,6 +12,7 @@ export default function AdminPage({ onBack }) {
 
   const [delta, setDelta] = useState('');
   const [note, setNote] = useState('');
+  const [validDays, setValidDays] = useState('30');
   const [granting, setGranting] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -60,7 +61,8 @@ export default function AdminPage({ onBack }) {
     setError(null);
     setMessage(null);
     try {
-      const res = await admin.grantCredits(selected.id, n, note || undefined);
+      const days = n > 0 ? (validDays === 'permanent' ? 'permanent' : Number(validDays)) : undefined;
+      const res = await admin.grantCredits(selected.id, n, note || undefined, days);
       setMessage(`Applied. New balance: ${res.credits} credits.`);
       setDelta('');
       setNote('');
@@ -94,7 +96,7 @@ export default function AdminPage({ onBack }) {
           <Stat label="Admins" value={stats.admins} />
           <Stat label="Outstanding credits" value={stats.outstanding_credits} />
           <Stat label="Completed purchases" value={stats.completed_purchases} />
-          <Stat label="Revenue" value={`$${((stats.revenue_cents || 0) / 100).toFixed(2)}`} />
+          <Stat label="Revenue" value={`${((stats.revenue_cents || 0) / 100).toFixed(2)} USDT`} />
           <Stat label="Anon IPs" value={stats.anon_ips} />
         </div>
       )}
@@ -149,7 +151,10 @@ export default function AdminPage({ onBack }) {
                     <span className={`tag ${selected.emailVerified ? 'tag-verified' : 'tag-unverified'}`}>
                       {selected.emailVerified ? 'verified' : 'unverified'}
                     </span>
-                    <span className="admin-detail-credits">{selected.credits} credits</span>
+                    <span className="admin-detail-credits">
+                      {selected.credits} credits
+                      {selected.creditsExpireAt ? ` · ${formatExpiry(selected.creditsExpireAt)}` : ''}
+                    </span>
                   </div>
                 </div>
                 {!selected.emailVerified && (
@@ -171,6 +176,18 @@ export default function AdminPage({ onBack }) {
                     value={delta}
                     onChange={(e) => setDelta(e.target.value)}
                   />
+                  <select
+                    className="admin-grant-days"
+                    value={validDays}
+                    onChange={(e) => setValidDays(e.target.value)}
+                    title="Valid for (only applies to positive grants)"
+                    disabled={Number(delta) < 0}
+                  >
+                    <option value="7">7 days</option>
+                    <option value="30">30 days</option>
+                    <option value="90">90 days</option>
+                    <option value="permanent">Permanent</option>
+                  </select>
                   <input
                     className="admin-grant-note"
                     placeholder="Note (optional)"
@@ -182,7 +199,8 @@ export default function AdminPage({ onBack }) {
                   </button>
                 </div>
                 <p className="admin-grant-hint">
-                  Positive numbers grant credits. Negative numbers revoke (won't let balance go below 0).
+                  Positive numbers grant credits (expiry extends to max of current or now + selected days).
+                  Negative numbers revoke (won't let balance go below 0).
                 </p>
               </form>
 
@@ -215,4 +233,15 @@ function Stat({ label, value }) {
       <span className="admin-stat-label">{label}</span>
     </div>
   );
+}
+
+const PERMANENT_THRESHOLD = 32503680000000 - 1;
+function formatExpiry(ts) {
+  if (!ts) return '';
+  if (ts >= PERMANENT_THRESHOLD) return 'permanent';
+  const diffMs = ts - Date.now();
+  if (diffMs <= 0) return 'expired';
+  const days = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+  const date = new Date(ts).toLocaleDateString();
+  return `expires in ${days}d (${date})`;
 }

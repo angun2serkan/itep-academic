@@ -1,4 +1,5 @@
 import { COOKIE_NAME, findSession, findUserById, sanitizeUser } from '../lib/auth.js';
+import { expireIfNeeded } from '../lib/credits.js';
 
 export function attachUser(req, _res, next) {
   const token = req.cookies?.[COOKIE_NAME];
@@ -7,6 +8,7 @@ export function attachUser(req, _res, next) {
   if (!token) return next();
   const session = findSession(token);
   if (!session) return next();
+  expireIfNeeded(session.user_id);
   const user = findUserById(session.user_id);
   if (!user) return next();
   req.sessionToken = token;

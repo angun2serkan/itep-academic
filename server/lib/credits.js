@@ -3,11 +3,15 @@ import { db, now } from '../db/index.js';
 
 export const FREE_ANON_USES = 1;
 export const FREE_SIGNUP_GRANT = 2;
+export const DEFAULT_CREDIT_VALID_DAYS = 30;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const PERMANENT_EXPIRY = 32503680000000; // Jan 1 3000 — effectively never
 
 export const PACKAGES = [
-  { id: 'pkg_5', credits: 5, amountCents: 500, label: '5 Credits', badge: null },
-  { id: 'pkg_10', credits: 10, amountCents: 800, label: '10 Credits', badge: 'Popular' },
-  { id: 'pkg_15', credits: 15, amountCents: 1000, label: '15 Credits', badge: 'Best Value' },
+  { id: 'pkg_10',  credits: 10,  amountCents: 300,  label: '10 sessions',  badge: null },
+  { id: 'pkg_50',  credits: 50,  amountCents: 1000, label: '50 sessions',  badge: 'Popular' },
+  { id: 'pkg_100', credits: 100, amountCents: 1500, label: '100 sessions', badge: 'Best Value' },
+  { id: 'pkg_150', credits: 150, amountCents: 2000, label: '150 sessions', badge: null },
 ];
 
 export function getPackage(id) {
@@ -40,6 +44,15 @@ export function consumeAnonUse(ipHash) {
   return { ok: true, remaining: remaining - 1 };
 }
 
+const expireStmt = db.prepare(
+  `UPDATE users SET credits = 0, credits_expire_at = NULL
+   WHERE id = ? AND credits > 0 AND credits_expire_at IS NOT NULL AND credits_expire_at <= ?`
+);
+
+export function expireIfNeeded(userId) {
+  expireStmt.run(userId, now());
+}
+
 const insertLedger = db.prepare(`
   INSERT INTO credit_ledger (user_id, delta, reason, meta, actor_user_id, created_at)
   VALUES (@user_id, @delta, @reason, @meta, @actor_user_id, @created_at)
@@ -49,12 +62,37 @@ const updateUserCredits = db.prepare(`
   UPDATE users SET credits = credits + ? WHERE id = ? AND credits + ? >= 0
 `);
 
+const getUserExpiryStmt = db.prepare(
+  `SELECT credits, credits_expire_at FROM users WHERE id = ?`
+);
+
+const setUserExpiryStmt = db.prepare(
+  `UPDATE users SET credits_expire_at = ? WHERE id = ?`
+);
+
+function computeNewExpiry(currentExpiry, validDays) {
+  if (validDays === 'permanent' || validDays === Infinity) return PERMANENT_EXPIRY;
+  const days = Number(validDays) || DEFAULT_CREDIT_VALID_DAYS;
+  const candidate = now() + days * DAY_MS;
+  if (!currentExpiry) return candidate;
+  return Math.max(currentExpiry, candidate);
+}
+
 export const applyCreditChange = db.transaction(
-  ({ userId, delta, reason, meta = null, actorUserId = null }) => {
+  ({ userId, delta, reason, meta = null, actorUserId = null, validDays = DEFAULT_CREDIT_VALID_DAYS, extendExpiry = true }) => {
+    expireStmt.run(userId, now());
+
     const info = updateUserCredits.run(delta, userId, delta);
     if (info.changes !== 1) {
       throw new Error('Insufficient credits');
     }
+
+    if (delta > 0 && extendExpiry) {
+      const current = getUserExpiryStmt.get(userId);
+      const newExpiry = computeNewExpiry(current.credits_expire_at, validDays);
+      setUserExpiryStmt.run(newExpiry, userId);
+    }
+
     insertLedger.run({
       user_id: userId,
       delta,
@@ -63,14 +101,26 @@ export const applyCreditChange = db.transaction(
       actor_user_id: actorUserId,
       created_at: now(),
     });
-    const row = db.prepare('SELECT credits FROM users WHERE id = ?').get(userId);
+
+    const row = getUserExpiryStmt.get(userId);
+    if (row.credits === 0 && row.credits_expire_at) {
+      setUserExpiryStmt.run(null, userId);
+    }
     return row.credits;
   }
 );
 
 export function getUserCredits(userId) {
+  expireIfNeeded(userId);
   const row = db.prepare('SELECT credits FROM users WHERE id = ?').get(userId);
   return row?.credits ?? 0;
+}
+
+export function getUserCreditInfo(userId) {
+  expireIfNeeded(userId);
+  const row = getUserExpiryStmt.get(userId);
+  if (!row) return { credits: 0, expiresAt: null };
+  return { credits: row.credits, expiresAt: row.credits_expire_at };
 }
 
 export function getUserLedger(userId, limit = 50) {

@@ -108,6 +108,7 @@ export function sanitizeUser(u) {
     email: u.email,
     role: u.role,
     credits: u.credits,
+    creditsExpireAt: u.credits_expire_at ?? null,
     emailVerified: Boolean(u.email_verified),
     createdAt: u.created_at,
   };

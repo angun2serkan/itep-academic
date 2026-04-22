@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { db } from '../db/index.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { applyCreditChange, getUserLedger } from '../lib/credits.js';
+import { applyCreditChange, getUserLedger, expireIfNeeded } from '../lib/credits.js';
 import { sanitizeUser, findUserById, findUserByEmail } from '../lib/auth.js';
 
 const router = Router();
 
-router.use(requireAdmin);
+router.use('/admin', requireAdmin);
 
 router.get('/admin/users', (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -28,17 +28,29 @@ router.get('/admin/users', (req, res) => {
 
 router.get('/admin/users/:id', (req, res) => {
   const id = Number(req.params.id);
+  expireIfNeeded(id);
   const user = findUserById(id);
   if (!user) return res.status(404).json({ error: 'User not found' });
   const ledger = getUserLedger(id, 100);
   res.json({ user: sanitizeUser(user), ledger });
 });
 
+const ALLOWED_VALID_DAYS = new Set([7, 30, 90, 'permanent']);
+
 router.post('/admin/users/:id/credits', (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const delta = Number(req.body?.delta);
     const note = typeof req.body?.note === 'string' ? req.body.note.slice(0, 200) : null;
+    const rawValidDays = req.body?.validDays;
+    let validDays = 30;
+    if (rawValidDays !== undefined && rawValidDays !== null && rawValidDays !== '') {
+      const v = rawValidDays === 'permanent' ? 'permanent' : Number(rawValidDays);
+      if (!ALLOWED_VALID_DAYS.has(v)) {
+        return res.status(400).json({ error: 'validDays must be 7, 30, 90, or "permanent"' });
+      }
+      validDays = v;
+    }
     if (!Number.isInteger(delta) || delta === 0) {
       return res.status(400).json({ error: 'delta must be a non-zero integer' });
     }
@@ -49,8 +61,9 @@ router.post('/admin/users/:id/credits', (req, res, next) => {
         userId: id,
         delta,
         reason: delta > 0 ? 'admin_grant' : 'admin_revoke',
-        meta: note ? { note } : null,
+        meta: note || delta > 0 ? { note, validDays: delta > 0 ? validDays : undefined } : null,
         actorUserId: req.user.id,
+        validDays,
       });
       res.json({ ok: true, credits });
     } catch (err) {

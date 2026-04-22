@@ -9,7 +9,7 @@
       "durationLabel": "~2 min speaking",
       "rubricLabel": "0.0–6.0 CEFR-aligned (7-dimension rubric)",
       "status": "available",
-      "stats": { "tasks": 2, "questions": 50, "rubricDims": 7 },
+      "stats": { "tasks": 2, "questions": 70, "rubricDims": 7 },
       "taskTypes": ["Prep + Speak", "Listen + Prep + Speak"]
     },
     {

@@ -1284,6 +1284,18 @@ body {
   transition: background 0.15s;
 }
 .credits-badge:hover { background: rgba(56, 189, 248, 0.2); }
+.credits-badge.credits-badge-warn {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fde68a;
+}
+.credits-badge.credits-badge-warn:hover { background: rgba(251, 191, 36, 0.22); }
+.credits-badge.credits-badge-admin {
+  background: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.38);
+  color: #e9d5ff;
+  cursor: default;
+}
 .credits-value { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
 .credits-label { opacity: 0.85; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; }
 
@@ -1503,6 +1515,8 @@ body {
 .global-banner.banner-success { background: rgba(34, 197, 94, 0.1); color: #bbf7d0; }
 .global-banner.banner-error { background: rgba(239, 68, 68, 0.1); color: #fecaca; }
 .global-banner.banner-info { background: rgba(56, 189, 248, 0.1); color: #bae6fd; }
+.global-banner.banner-warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+.global-banner .banner-cta { margin-left: auto; margin-right: 8px; }
 .banner-close {
   background: none;
   border: 0;
@@ -1584,8 +1598,8 @@ body {
   line-height: 1;
 }
 .pricing-credits-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
-.pricing-amount { display: flex; align-items: baseline; gap: 2px; margin-bottom: 4px; }
-.pricing-currency { font-size: 18px; color: var(--muted); }
+.pricing-amount { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.pricing-currency { font-size: 16px; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
 .pricing-dollars { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
 .pricing-per { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
 .pricing-card .btn { width: 100%; }
@@ -1740,7 +1754,17 @@ body {
   font-family: inherit;
   font-size: 13px;
 }
-.admin-grant-delta:focus, .admin-grant-note:focus { outline: none; border-color: var(--accent); }
+.admin-grant-days {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.admin-grant-days:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-grant-delta:focus, .admin-grant-note:focus, .admin-grant-days:focus { outline: none; border-color: var(--accent); }
 .admin-grant-hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
 
 .admin-ledger { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }

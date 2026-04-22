@@ -57,7 +57,7 @@ export default function PricingPage({ onRequireAuth, onBack }) {
       <h1>Buy credits</h1>
       <p className="pricing-lede">
         One credit = one full speaking practice session (all tasks + feedback).
-        Credits never expire.
+        All packages are paid in USDT and valid for 30 days from purchase.
       </p>
 
       {error && <div className="banner banner-error">{error}</div>}
@@ -91,11 +91,11 @@ export default function PricingPage({ onRequireAuth, onBack }) {
               <span className="pricing-credits-label">credits</span>
             </div>
             <div className="pricing-amount">
-              <span className="pricing-currency">$</span>
               <span className="pricing-dollars">{(pkg.amountCents / 100).toFixed(0)}</span>
+              <span className="pricing-currency">USDT</span>
             </div>
             <div className="pricing-per">
-              ${(pkg.amountCents / pkg.credits / 100).toFixed(2)} / credit
+              {(pkg.amountCents / pkg.credits / 100).toFixed(2)} USDT / session · 30-day validity
             </div>
             <button
               className="btn primary"
